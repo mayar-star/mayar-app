@@ -65,6 +65,7 @@ class _LoginPageState extends State<LoginPage> {
   final password = TextEditingController();
   String code = '+963';
   bool loading = false;
+    String? error;
 
   final countries = const {
     '+963': '🟩⬜⬛ سوريا +963',
