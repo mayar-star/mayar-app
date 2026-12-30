@@ -8,5 +8,29 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Test
-        run: echo "It works"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.24.5'
+          channel: stable
+      - name: Create Android folder
+        run: |
+          flutter create --org com.mayar --project-name mayar --platforms=android /tmp/mayar_app
+          cp -r /tmp/mayar_app/android .
+          cp google-services.json android/app/
+          grep -rl "com.mayar.mayar" android | xargs sed -i 's/com.mayar.mayar/com.mayar.app/g'
+          mkdir -p android/app/src/main/kotlin/com/mayar/app
+          mv android/app/src/main/kotlin/com/mayar/mayar/MainActivity.kt android/app/src/main/kotlin/com/mayar/app/
+          sed -i "/kotlin-gradle-plugin/a classpath 'com.google.gms:google-services:4.4.2'" android/build.gradle
+          echo "apply plugin: 'com.google.gms.google-services'" >> android/app/build.gradle
+      - name: Build APK
+        run: |
+          flutter pub get
+          flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mayar-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
