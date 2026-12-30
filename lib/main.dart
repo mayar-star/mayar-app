@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -15,10 +16,40 @@ class MayarApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'Mayar Chat',
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal),
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.green),
         useMaterial3: true,
       ),
       home: const LoginPage(),
+    );
+  }
+}
+
+class SyriaFlag extends StatelessWidget {
+  const SyriaFlag({super.key});
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(8),
+      child: SizedBox(
+        width: 120,
+        height: 72,
+        child: Column(
+          children: [
+            Expanded(child: Container(color: const Color(0xFF007A3D))),
+            Expanded(
+              child: Container(
+                color: Colors.white,
+                alignment: Alignment.center,
+                child: const Text(
+                  '★  ★  ★',
+                  style: TextStyle(color: Color(0xFFCE1126), fontSize: 18),
+                ),
+              ),
+            ),
+            Expanded(child: Container(color: Colors.black)),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -33,8 +64,10 @@ class _LoginPageState extends State<LoginPage> {
   final phone = TextEditingController();
   final password = TextEditingController();
   String code = '+963';
+  bool loading = false;
+
   final countries = const {
-    '+963': '🇸🇾 سوريا +963',
+    '+963': '🟩⬜⬛ سوريا +963',
     '+961': '🇱🇧 لبنان +961',
     '+962': '🇯🇴 الأردن +962',
     '+964': '🇮🇶 العراق +964',
@@ -54,81 +87,5 @@ class _LoginPageState extends State<LoginPage> {
     '+249': '🇸🇩 السودان +249',
   };
 
-  void login() {
-    if (phone.text.trim().length < 7 || password.text.length < 6) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('تأكد من الرقم، وكلمة السر 6 أحرف على الأقل')),
-      );
-      return;
-    }
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(builder: (_) => ChatsPage(number: '$code${phone.text.trim()}')),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const Icon(Icons.chat_bubble, size: 80, color: Colors.teal),
-              const SizedBox(height: 16),
-              const Text('ميار شات', textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold)),
-              const SizedBox(height: 8),
-              const Text('سجّل دخولك برقم موبايلك', textAlign: TextAlign.center),
-              const SizedBox(height: 32),
-              DropdownButtonFormField<String>(
-                value: code,
-                decoration: const InputDecoration(labelText: 'البلد', border: OutlineInputBorder()),
-                items: countries.entries
-                    .map((e) => DropdownMenuItem(value: e.key, child: Text(e.value)))
-                    .toList(),
-                onChanged: (v) => setState(() => code = v!),
-              ),
-              const SizedBox(height: 16),
-              TextField(
-                controller: phone,
-                keyboardType: TextInputType.phone,
-                decoration: const InputDecoration(
-                  labelText: 'رقم الموبايل بدون صفر',
-                  hintText: '9xxxxxxxx',
-                  border: OutlineInputBorder(),
-                ),
-              ),
-              const SizedBox(height: 16),
-              TextField(
-                controller: password,
-                obscureText: true,
-                decoration: const InputDecoration(
-                  labelText: 'كلمة السر',
-                  border: OutlineInputBorder(),
-                ),
-              ),
-              const SizedBox(height: 24),
-              FilledButton(onPressed: login, child: const Text('دخول / إنشاء حساب')),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class ChatsPage extends StatelessWidget {
-  final String number;
-  const ChatsPage({super.key, required this.number});
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('المحادثات')),
-      body: Center(child: Text('أهلاً فيك\n$number', textAlign: TextAlign.center)),
-    );
-  }
-}
+  Future<void> login() async {
+    final number = phone.text.trim().replaceFirst(RegExp(r
