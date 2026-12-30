@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "472566837812",
+    "project_id": "mayar-1dc62",
+    "storage_bucket": "mayar-1dc62.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:472566837812:android:3b5ffdd050306826651061",
+        "android_client_info": {
+          "package_name": "com.mayar.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBA60wuVm_PZ2nFmJQ9hE1oPE3bBnVj7jg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
