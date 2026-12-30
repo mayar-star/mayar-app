@@ -88,7 +88,7 @@ class _LoginPageState extends State<LoginPage> {
     '+249': '🇸🇩 السودان +249',
   };
 
-  Future<void> login() async {
+  Future<void> _login() async {
         final number = phone.text.trim().replaceAll(' ', '');
 
     if (number.isEmpty || password.text.isEmpty) {
