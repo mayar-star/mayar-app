@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-
+import 'package:intl_phone_field/intl_phone_field.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp();
@@ -31,9 +31,9 @@ class LoginPage extends StatefulWidget {
 
 class _LoginPageState extends State<LoginPage> {
   final _phoneController = TextEditingController();
-
+String _fullPhone = '';
   Future<void> _login() async {
-    final phone = _phoneController.text.trim();
+  final phone = _fullPhone;
     if (phone.isEmpty) return;
     await FirebaseFirestore.instance
         .collection('users')
@@ -60,15 +60,18 @@ class _LoginPageState extends State<LoginPage> {
               style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 30),
-            TextField(
-              controller: _phoneController,
-              keyboardType: TextInputType.phone,
-              decoration: const InputDecoration(
-                labelText: 'رقم موبايلك',
-                hintText: 'مثال: 0991234567',
-                border: OutlineInputBorder(),
-              ),
-            ),
+         IntlPhoneField(
+  controller: _phoneController,
+  initialCountryCode: 'SY',
+  languageCode: 'ar',
+  decoration: const InputDecoration(
+    labelText: 'رقم موبايلك',
+    border: OutlineInputBorder(),
+  ),
+  onChanged: (phone) {
+    _fullPhone = phone.completeNumber;
+  },
+),   
             const SizedBox(height: 20),
             SizedBox(
               width: double.infinity,
