@@ -1,182 +1,84 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'firebase_options.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp();
-  runApp(const MayarApp());
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+  runApp(const MyApp());
 }
 
-class MayarApp extends StatelessWidget {
-  const MayarApp({super.key});
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'Mayar Chat',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.green),
-        useMaterial3: true,
-      ),
+      title: 'Mayar',
+      theme: ThemeData(primarySwatch: Colors.green),
       home: const LoginPage(),
-    );
-  }
-}
-
-class SyriaFlag extends StatelessWidget {
-  const SyriaFlag({super.key});
-  @override
-  Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(8),
-      child: SizedBox(
-        width: 120,
-        height: 72,
-        child: Column(
-          children: [
-            Expanded(child: Container(color: const Color(0xFF007A3D))),
-            Expanded(
-              child: Container(
-                color: Colors.white,
-                alignment: Alignment.center,
-                child: const Text(
-                  '★  ★  ★',
-                  style: TextStyle(color: Color(0xFFCE1126), fontSize: 18),
-                ),
-              ),
-            ),
-            Expanded(child: Container(color: Colors.black)),
-          ],
-        ),
-      ),
     );
   }
 }
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
+
   @override
   State<LoginPage> createState() => _LoginPageState();
 }
 
 class _LoginPageState extends State<LoginPage> {
-  final phone = TextEditingController();
-  final password = TextEditingController();
-  String code = '+963';
-  bool loading = false;
-    String? error;
-
-  final countries = const {
-    '+963': '🟩⬜⬛ سوريا +963',
-    '+961': '🇱🇧 لبنان +961',
-    '+962': '🇯🇴 الأردن +962',
-    '+964': '🇮🇶 العراق +964',
-    '+20': '🇪🇬 مصر +20',
-    '+966': '🇸🇦 السعودية +966',
-    '+971': '🇦🇪 الإمارات +971',
-    '+965': '🇰🇼 الكويت +965',
-    '+974': '🇶🇦 قطر +974',
-    '+968': '🇴🇲 عُمان +968',
-    '+973': '🇧🇭 البحرين +973',
-    '+967': '🇾🇪 اليمن +967',
-    '+970': '🇵🇸 فلسطين +970',
-    '+218': '🇱🇾 ليبيا +218',
-    '+216': '🇹🇳 تونس +216',
-    '+213': '🇩🇿 الجزائر +213',
-    '+212': '🇲🇦 المغرب +212',
-    '+249': '🇸🇩 السودان +249',
-  };
+  final _phoneController = TextEditingController();
 
   Future<void> _login() async {
-        final number = phone.text.trim().replaceAll(' ', '');
-
-    if (number.isEmpty || password.text.isEmpty) {
-      setState(() => error = 'دخّل رقم الهاتف وكلمة المرور');
-      return;
-    }
-
-    setState(() {
-      loading = true;
-      error = null;
-    });
-
-    await Future.delayed(const Duration(seconds: 1));
-
+    final phone = _phoneController.text.trim();
+    if (phone.isEmpty) return;
+    await FirebaseFirestore.instance
+        .collection('users')
+        .doc(phone)
+        .set({'phone': phone}, SetOptions(merge: true));
     if (!mounted) return;
-
     Navigator.pushReplacement(
       context,
-      MaterialPageRoute(
-        builder: (_) => HomePage(phone: code + number),
-      ),
+      MaterialPageRoute(builder: (_) => ChatsPage(phone: phone)),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('تسجيل الدخول')),
+      appBar: AppBar(title: const Text('Mayar')),
       body: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Row(
-              children: [
-                DropdownButton<String>(
-                  value: code,
-                  items: countries.entries
-                      .map(
-                        (e) => DropdownMenuItem(
-                          value: e.key,
-                          child: Text(e.value),
-                        ),
-                      )
-                      .toList(),
-                  onChanged: (value) {
-                    if (value != null) {
-                      setState(() => code = value);
-                    }
-                  },
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: TextField(
-                    controller: phone,
-                    keyboardType: TextInputType.phone,
-                    decoration: const InputDecoration(
-                      labelText: 'رقم الهاتف',
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
-                ),
-              ],
+            const Text(
+              'أهلاً فيك بـ Mayar',
+              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 30),
             TextField(
-              controller: password,
-              obscureText: true,
+              controller: _phoneController,
+              keyboardType: TextInputType.phone,
               decoration: const InputDecoration(
-                labelText: 'كلمة المرور',
+                labelText: 'رقم موبايلك',
+                hintText: 'مثال: 0991234567',
                 border: OutlineInputBorder(),
               ),
             ),
-            if (error != null) ...[
-              const SizedBox(height: 12),
-              Text(
-                error!,
-                style: const TextStyle(color: Colors.red),
-              ),
-            ],
             const SizedBox(height: 20),
             SizedBox(
               width: double.infinity,
+              height: 50,
               child: ElevatedButton(
-                onPressed: loading ? null : _login,
-                child: loading
-                    ? const CircularProgressIndicator()
-                    : const Text('دخول'),
+                onPressed: _login,
+                child: const Text('دخول', style: TextStyle(fontSize: 18)),
               ),
             ),
           ],
@@ -186,21 +88,168 @@ class _LoginPageState extends State<LoginPage> {
   }
 }
 
-class HomePage extends StatelessWidget {
+class ChatsPage extends StatelessWidget {
   final String phone;
-
-  const HomePage({super.key, required this.phone});
+  const ChatsPage({super.key, required this.phone});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('الرئيسية')),
-      body: Center(
-        child: Text(
-          'تم تسجيل الدخول بنجاح\n$phone',
-          textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 20),
-        ),
+      appBar: AppBar(title: const Text('Mayar')),
+      body: StreamBuilder<QuerySnapshot>(
+        stream: FirebaseFirestore.instance.collection('users').snapshots(),
+        builder: (context, snap) {
+          if (snap.hasError) {
+            return Center(child: Text('صار خطأ: ${snap.error}'));
+          }
+          if (!snap.hasData) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          final users = snap.data!.docs.where((d) => d.id != phone).toList();
+          if (users.isEmpty) {
+            return const Center(
+              child: Text(
+                'ما في مستخدمين بعد\nسجّل دخول برقم تاني من موبايل تاني',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 16),
+              ),
+            );
+          }
+          return ListView.builder(
+            itemCount: users.length,
+            itemBuilder: (context, i) {
+              final other = users[i].id;
+              return ListTile(
+                leading: const CircleAvatar(child: Icon(Icons.person)),
+                title: Text(other),
+                subtitle: const Text('اضغط لتبدأ المحادثة'),
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => ChatPage(me: phone, other: other),
+                    ),
+                  );
+                },
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+}
+
+class ChatPage extends StatefulWidget {
+  final String me;
+  final String other;
+  const ChatPage({super.key, required this.me, required this.other});
+
+  @override
+  State<ChatPage> createState() => _ChatPageState();
+}
+
+class _ChatPageState extends State<ChatPage> {
+  final _controller = TextEditingController();
+  final _scrollController = ScrollController();
+
+  String get _chatId {
+    final ids = [widget.me, widget.other]..sort();
+    return ids.join('_');
+  }
+
+  Future<void> _send() async {
+    final text = _controller.text.trim();
+    if (text.isEmpty) return;
+    _controller.clear();
+    await FirebaseFirestore.instance
+        .collection('chats')
+        .doc(_chatId)
+        .collection('messages')
+        .add({
+      'text': text,
+      'sender': widget.me,
+      'time': FieldValue.serverTimestamp(),
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text(widget.other)),
+      body: Column(
+        children: [
+          Expanded(
+            child: StreamBuilder<QuerySnapshot>(
+              stream: FirebaseFirestore.instance
+                  .collection('chats')
+                  .doc(_chatId)
+                  .collection('messages')
+                  .orderBy('time')
+                  .snapshots(),
+              builder: (context, snap) {
+                if (snap.hasError) {
+                  return Center(child: Text('صار خطأ: ${snap.error}'));
+                }
+                if (!snap.hasData) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                final msgs = snap.data!.docs;
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  if (_scrollController.hasClients) {
+                    _scrollController.jumpTo(
+                      _scrollController.position.maxScrollExtent,
+                    );
+                  }
+                });
+                return ListView.builder(
+                  controller: _scrollController,
+                  itemCount: msgs.length,
+                  itemBuilder: (context, i) {
+                    final data = msgs[i].data() as Map<String, dynamic>;
+                    final mine = data['sender'] == widget.me;
+                    return Align(
+                      alignment:
+                          mine ? Alignment.centerRight : Alignment.centerLeft,
+                      child: Container(
+                        margin: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: mine ? Colors.green[200] : Colors.grey[300],
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text(data['text'] ?? ''),
+                      ),
+                    );
+                  },
+                );
+              },
+            ),
+          ),
+          SafeArea(
+            child: Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _controller,
+                    decoration: const InputDecoration(
+                      hintText: 'اكتب رسالة...',
+                      contentPadding: EdgeInsets.all(12),
+                    ),
+                    onSubmitted: (_) => _send(),
+                  ),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.send),
+                  onPressed: _send,
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
