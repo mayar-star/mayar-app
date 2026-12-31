@@ -1,10 +1,10 @@
-
-
 name: Build
+
 on:
   workflow_dispatch:
   push:
     branches: [main]
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -17,10 +17,14 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+      - run: flutter create --platforms=android --org com.mayar --project-name app scaffold
+      - run: cp -r scaffold/android android
+      - run: cp google-services.json android/app/google-services.json
+      - run: sed -i 's/id("dev.flutter.flutter-plugin-loader") version "1.0.0"/&\n    id("com.google.gms.google-services") version "4.4.2" apply false/' android/settings.gradle.kts
+      - run: sed -i 's/id("dev.flutter.flutter-gradle-plugin")/&\n    id("com.google.gms.google-services")/' android/app/build.gradle.kts
       - run: flutter pub get
       - run: flutter build apk --release
       - uses: actions/upload-artifact@v4
         with:
           name: app-release
           path: build/app/outputs/flutter-apk/app-release.apk
-
